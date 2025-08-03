@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Comprehensive School Management System with Admin, Student, and Teacher portals for efficient educational administration.">
+    <meta name="keywords" content="school management, education, admin portal, student portal, teacher portal, academic management">
+    <meta name="author" content="School Management Team">
+    
+    <!-- Open Graph Tags -->
+    <meta property="og:title" content="School Management System">
+    <meta property="og:description" content="Comprehensive School Management System with Admin, Student, and Teacher portals">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="">
+    
+    <title>School Management System</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+    
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .theme-transition { transition: background-color 0.3s ease, color 0.3s ease; }
+        .fade-in { animation: fadeIn 0.5s ease-in; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .hover-scale { transition: transform 0.2s ease; }
+        .hover-scale:hover { transform: scale(1.02); }
+        .loading-spinner { border: 3px solid #f3f4f6; border-top: 3px solid #3b82f6; border-radius: 50%; width: 24px; height: 24px; animation: spin 1s linear infinite; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .dark { color-scheme: dark; }
+    </style>
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            50: '#eff6ff', 100: '#dbeafe', 200: '#bfdbfe', 300: '#93c5fd', 400: '#60a5fa',
+                            500: '#3b82f6', 600: '#2563eb', 700: '#1d4ed8', 800: '#1e40af', 900: '#1e3a8a'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-gray-100 theme-transition">
+    <!-- Loading Screen -->
+    <div id="loading-screen" class="fixed inset-0 bg-white dark:bg-gray-900 flex items-center justify-center z-50">
+        <div class="text-center">
+            <div class="loading-spinner mx-auto mb-4"></div>
+            <h2 class="text-xl font-semibold text-gray-700 dark:text-gray-300">Loading School Management System...</h2>
+        </div>
+    </div>
+
+    <!-- Login Screen -->
+    <div id="login-screen" class="min-h-screen flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8 hidden">
+        <div class="max-w-md w-full space-y-8">
+            <div class="text-center">
+                <h1 class="text-4xl font-bold text-primary-600 dark:text-primary-400 mb-2">
+                    <i data-lucide="graduation-cap" class="inline-block w-12 h-12 mr-2"></i>
+                    EduManage
+                </h1>
+                <h2 class="text-2xl font-semibold text-gray-900 dark:text-gray-100">School Management System</h2>
+                <p class="mt-2 text-gray-600 dark:text-gray-400">Sign in to access your portal</p>
+            </div>
+            
+            <form id="login-form" class="mt-8 space-y-6">
+                <div class="space-y-4">
+                    <div>
+                        <label for="email" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Email Address</label>
+                        <input id="email" name="email" type="email" required 
+                               class="mt-1 block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm placeholder-gray-400 dark:placeholder-gray-500 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-primary-500 focus:border-primary-500">
+                    </div>
+                    <div>
+                        <label for="password" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Password</label>
+                        <input id="password" name="password" type="password" required 
+                               class="mt-1 block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm placeholder-gray-400 dark:placeholder-gray-500 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-primary-500 focus:border-primary-500">
+                    </div>
+                </div>
+                
+                <div id="login-error" class="hidden bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-400 px-4 py-3 rounded"></div>
+                
+                <button type="submit" id="login-btn" 
+                        class="group relative w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 disabled:opacity-50 disabled:cursor-not-allowed">
+                    <span id="login-btn-text">Sign In</span>
+                    <div id="login-btn-spinner" class="loading-spinner hidden ml-2"></div>
+                </button>
+                
+                <div class="mt-6 text-center">
+                    <div class="text-sm text-gray-600 dark:text-gray-400">
+                        <p class="mb-2">Demo Credentials:</p>
+                        <div class="space-y-1 text-xs">
+                            <p><strong>Admin:</strong> admin@school.edu / admin123</p>
+                            <p><strong>Teacher:</strong> teacher1@school.edu / teacher123</p>
+                            <p><strong>Student:</strong> student1@school.edu / student123</p>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Main Application -->
+    <div id="main-app" class="hidden">
+        <!-- Navigation Header -->
+        <header class="bg-white dark:bg-gray-800 shadow-sm border-b border-gray-200 dark:border-gray-700">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex justify-between items-center h-16">
+                    <div class="flex items-center">
+                        <h1 class="text-2xl font-bold text-primary-600 dark:text-primary-400">
+                            <i data-lucide="graduation-cap" class="inline-block w-8 h-8 mr-2"></i>
+                            EduManage
+                        </h1>
+                        <span id="portal-title" class="ml-4 text-lg font-medium text-gray-700 dark:text-gray-300"></span>
+                    </div>
+                    
+                    <div class="flex items-center space-x-4">
+                        <!-- Theme Toggle -->
+                        <button id="theme-toggle" class="p-2 rounded-md text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700">
+                            <i data-lucide="sun" class="w-5 h-5 hidden dark:block"></i>
+                            <i data-lucide="moon" class="w-5 h-5 block dark:hidden"></i>
+                        </button>
+                        
+                        <!-- User Menu -->
+                        <div class="relative">
+                            <button id="user-menu-btn" class="flex items-center space-x-2 text-gray-700 dark:text-gray-300 hover:text-gray-900 dark:hover:text-gray-100">
+                                <i data-lucide="user" class="w-5 h-5"></i>
+                                <span id="user-name">User</span>
+                                <i data-lucide="chevron-down" class="w-4 h-4"></i>
+                            </button>
+                            <div id="user-menu" class="hidden absolute right-0 mt-2 w-48 bg-white dark:bg-gray-800 rounded-md shadow-lg py-1 z-50">
+                                <a href="#" id="profile-link" class="block px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700">Profile</a>
+                                <a href="#" id="logout-link" class="block px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700">Sign Out</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Sidebar Navigation -->
+        <div class="flex h-screen pt-16">
+            <nav id="sidebar" class="w-64 bg-white dark:bg-gray-800 shadow-sm border-r border-gray-200 dark:border-gray-700 overflow-y-auto">
+                <div class="p-4">
+                    <ul id="nav-menu" class="space-y-2">
+                        <!-- Navigation items will be populated by JavaScript -->
+                    </ul>
+                </div>
+            </nav>
+
+            <!-- Main Content Area -->
+            <main class="flex-1 overflow-y-auto bg-gray-50 dark:bg-gray-900">
+                <div class="p-6">
+                    <!-- Dashboard Content -->
+                    <div id="dashboard-content" class="hidden">
+                        <div class="mb-6">
+                            <h2 class="text-2xl font-bold text-gray-900 dark:text-gray-100">Dashboard</h2>
+                            <p class="text-gray-600 dark:text-gray-400">Welcome to your portal overview</p>
+                        </div>
+                        
+                        <!-- Stats Cards -->
+                        <div id="stats-cards" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                            <!-- Stats cards will be populated by JavaScript -->
+                        </div>
+                        
+                        <!-- Charts and Recent Activity -->
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                            <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+                                <h3 class="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-4">Recent Activity</h3>
+                                <div id="recent-activity" class="space-y-3">
+                                    <!-- Recent activity items will be populated by JavaScript -->
+                                </div>
+                            </div>
+                            
+                            <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+                                <h3 class="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-4">Quick Actions</h3>
+                                <div id="quick-actions" class="grid grid-cols-2 gap-3">
+                                    <!-- Quick action buttons will be populated by JavaScript -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Students Management -->
+                    <div id="students-content" class="hidden">
+                        <div class="mb-6 flex justify-between items-center">
+                            <div>
+                                <h2 class="text-2xl font-bold text-gray-900 dark:text-gray-100">Students</h2>
+                                <p class="text-gray-600 dark:text-gray-400">Manage student records and information</p>
+                            </div>
+                        </div>
+                        
+                        <!-- Students Table -->
+                        <div class="bg-white dark:bg-gray-800 rounded-lg shadow overflow-hidden">
+                            <div class="overflow-x-auto">
+                                <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
+                                    <thead class="bg-gray-50 dark:bg-gray-700">
+                                        <tr>
+                                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Student</th>
+                                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Roll Number</th>
+                                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Class</th>
+                                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Contact</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="students-table-body" class="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
+                                        <!-- Table rows will be populated by JavaScript -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Other content sections (assignments, results, etc.) would go here -->
+                    <!-- Simplified for character limit -->
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script>
+        // Application State
+        const AppState = {
+            user: null,
+            currentView: 'dashboard',
+            theme: localStorage.getItem('theme') || 'light',
+            apiBaseUrl: 'http://localhost:8000/api'
+        };
+
+        // API Helper Functions
+        const API = {
+            async request(endpoint, options = {}) {
+                const url = `${AppState.apiBaseUrl}${endpoint}`;
+                const config = {
+                    headers: { 'Content-Type': 'application/json', ...options.headers },
+                    ...options
+                };
+
+                if (AppState.user?.token) {
+                    config.headers.Authorization = `Bearer ${AppState.user.token}`;
+                }
+
+                try {
+                    const response = await fetch(url, config);
+                    const data = await response.json();
+                    
+                    if (!response.ok) {
+                        throw new Error(data.message || 'API request failed');
+                    }
+                    
+                    return data;
+                } catch (error) {
+                    console.error('API Error:', error);
+                    throw error;
+                }
+            },
+
+            async login(email, password) {
+                return this.request('/auth/login', {
+                    method: 'POST',
+                    body: JSON.stringify({ email, password })
+                });
+            },
+
+            async getStudents() { return this.request('/students'); }
+        };
+
+        // Theme Management
+        function initTheme() {
+            if (AppState.theme === 'dark') {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        }
+
+        function toggleTheme() {
+            AppState.theme = AppState.theme === 'light' ? 'dark' : 'light';
+            localStorage.setItem('theme', AppState.theme);
+            initTheme();
+        }
+
+        // Navigation Management
+        function initNavigation() {
+            const navMenus = {
+                admin: [
+                    { id: 'dashboard', icon: 'home', label: 'Dashboard' },
+                    { id: 'students', icon: 'users', label: 'Students' }
+                ],
+                teacher: [
+                    { id: 'dashboard', icon: 'home', label: 'Dashboard' }
+                ],
+                student: [
+                    { id: 'dashboard', icon: 'home', label: 'Dashboard' }
+                ]
+            };
+
+            const menu = navMenus[AppState.user.role] || [];
+            const navMenu = document.getElementById('nav-menu');
+            
+            navMenu.innerHTML = menu.map(item => `
+                <li>
+                    <a href="#" data-view="${item.id}" 
+                       class="nav-item flex items-center space-x-3 px-3 py-2 rounded-md text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700">
+                        <i data-lucide="${item.icon}" class="w-5 h-5"></i>
+                        <span>${item.label}</span>
+                    </a>
+                </li>
+            `).join('');
+
+            // Add click handlers
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const view = e.currentTarget.dataset.view;
+                    showView(view);
+                });
+            });
+
+            const portalTitles = { admin: 'Admin Portal', teacher: 'Teacher Portal', student: 'Student Portal' };
+            document.getElementById('portal-title').textContent = portalTitles[AppState.user.role];
+        }
+
+        // View Management
+        function showView(viewName) {
+            document.querySelectorAll('[id$="-content"]').forEach(section => {
+                section.classList.add('hidden');
+            });
+
+            const targetView = document.getElementById(`${viewName}-content`);
+            if (targetView) {
+                targetView.classList.remove('hidden');
+                targetView.classList.add('fade-in');
+                AppState.currentView = viewName;
+
+                document.querySelectorAll('.nav-item').forEach(item => {
+                    item.classList.remove('bg-primary-100', 'dark:bg-primary-900', 'text-primary-700', 'dark:text-primary-300');
+                });
+                
+                const activeItem = document.querySelector(`[data-view="${viewName}"]`);
+                if (activeItem) {
+                    activeItem.classList.add('bg-primary-100', 'dark:bg-primary-900', 'text-primary-700', 'dark:text-primary-300');
+                }
+
+                loadViewData(viewName);
+            }
+        }
+
+        async function loadViewData(viewName) {
+            if (viewName === 'dashboard') {
+                const statsCards = document.getElementById('stats-cards');
+                statsCards.innerHTML = `
+                    <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+                        <div class="flex items-center">
+                            <div class="p-2 bg-blue-100 dark:bg-blue-900 rounded-lg">
+                                <i data-lucide="users" class="w-6 h-6 text-blue-600 dark:text-blue-400"></i>
+                            </div>
+                            <div class="ml-4">
+                                <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Welcome</p>
+                                <p class="text-2xl font-semibold text-gray-900 dark:text-gray-100">${AppState.user.role.toUpperCase()}</p>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else if (viewName === 'students' && AppState.user.role === 'admin') {
+                try {
+                    const response = await API.getStudents();
+                    const students = response.data;
+                    
+                    const tableBody = document.getElementById('students-table-body');
+                    tableBody.innerHTML = students.map(student => `
+                        <tr>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="text-sm font-medium text-gray-900 dark:text-gray-100">${student.name}</div>
+                                <div class="text-sm text-gray-500 dark:text-gray-400">${student.email}</div>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-gray-100">${student.roll_number}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-gray-100">${student.class}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">${student.contact_info?.phone || 'N/A'}</td>
+                        </tr>
+                    `).join('');
+                } catch (error) {
+                    console.error('Error loading students:', error);
+                }
+            }
+        }
+
+        // Event Listeners
+        document.addEventListener('DOMContentLoaded', function() {
+            initTheme();
+            
+            setTimeout(() => {
+                document.getElementById('loading-screen').classList.add('hidden');
+                document.getElementById('login-screen').classList.remove('hidden');
+            }, 1000);
+            
+            document.getElementById('theme-toggle').addEventListener('click', toggleTheme);
+            
+            document.getElementById('login-form').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                
+                const email = document.getElementById('email').value;
+                const password = document.getElementById('password').value;
+                const loginBtn = document.getElementById('login-btn');
+                const loginError = document.getElementById('login-error');
+                
+                loginBtn.disabled = true;
+                loginError.classList.add('hidden');
+                
+                try {
+                    const response = await API.login(email, password);
+                    AppState.user = response.user;
+                    AppState.user.token = response.token;
+                    
+                    localStorage.setItem('user', JSON.stringify(AppState.user));
+                    localStorage.setItem('token', response.token);
+                    
+                    document.getElementById('login-screen').classList.add('hidden');
+                    document.getElementById('main-app').classList.remove('hidden');
+                    
+                    document.getElementById('user-name').textContent = AppState.user.name;
+                    initNavigation();
+                    showView('dashboard');
+                    
+                } catch (error) {
+                    loginError.textContent = error.message;
+                    loginError.classList.remove('hidden');
+                } finally {
+                    loginBtn.disabled = false;
+                }
+            });
+            
+            document.getElementById('user-menu-btn').addEventListener('click', () => {
+                document.getElementById('user-menu').classList.toggle('hidden');
+            });
+            
+            document.getElementById('logout-link').addEventListener('click', (e) => {
+                e.preventDefault();
+                localStorage.removeItem('user');
+                localStorage.removeItem('token');
+                location.reload();
+            });
+            
+            lucide.createIcons();
+        });
+    </script>
+</body>
+</html>
